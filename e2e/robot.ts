@@ -106,7 +106,8 @@ const remembered = new WeakMap<Page, { count: number; matched: number; texts: Ma
 async function memoryStep(page: Page, rng: () => number): Promise<boolean> {
   const cards = page.locator('.memory-card');
   const state = await cards.evaluateAll((els) =>
-    els.map((e) => ({ up: e.classList.contains('face-up'), matched: e.classList.contains('matched'), text: e.textContent ?? '' })),
+    // a picture and its word match by `data-pair`; letters by their text
+    els.map((e) => ({ up: e.classList.contains('face-up'), matched: e.classList.contains('matched'), text: (e as HTMLElement).dataset.pair ?? e.textContent ?? '' })),
   );
   // a new grid (next question): fewer matched than before, or another number of cards
   const matchedNow = state.filter((c) => c.matched).length;

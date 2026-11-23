@@ -17,6 +17,7 @@ import { BreakView } from '../screens/BreakView.tsx';
 import { Home } from '../screens/Home.tsx';
 import { LetterReturn } from '../screens/LetterReturn.tsx';
 import { RoundBar, type Reaction } from '../screens/RoundBar.tsx';
+import { NO_PEBBLES } from '../screens/RoundPlayer.tsx';
 import { Start } from '../screens/Start.tsx';
 import { Village } from '../screens/Village.tsx';
 
@@ -121,7 +122,7 @@ export default function TryScreen({ search }: { search: string }) {
   };
   return (
     <main className="screen session">
-      <RoundBar exerciseId={entry.module.id} total={result.items.length} done={done} reaction={reaction} onLeave={again} />
+      <RoundBar exerciseId={entry.module.id} total={NO_PEBBLES.has(entry.module.id) ? null : result.items.length} done={done} reaction={reaction} onLeave={again} />
       {request.demo ? (
         <DemoProvider>
           <Component key={seed} round={result} onAnswer={none} onComplete={again} />

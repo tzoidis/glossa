@@ -20,8 +20,8 @@ const wordIdOfItem = (item: unknown) => {
   return i.wordId ?? String(i.target ?? '');
 };
 
-/** memory logs one answer per pair, not per board: no pebbles there */
-const NO_PEBBLES = new Set(['upper-lower']);
+/** these log one answer per pair, letter or word, not one per board: no pebbles there */
+export const NO_PEBBLES = new Set(['upper-lower', 'word-pairs', 'postman', 'soup']);
 
 export function RoundPlayer({
   exerciseId,

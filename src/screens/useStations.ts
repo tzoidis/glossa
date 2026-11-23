@@ -43,14 +43,14 @@ export function useStations() {
 }
 
 /**
- * The day's treat (PRD §5): the first treat game that is switched on and can fill a
- * round now, if it has not been played today. Null otherwise.
+ * The day's treats (PRD §5): every treat game that is switched on and can fill a
+ * round now, in the order the class reached them; none once one was played today.
  */
-export function useTreat(): string | null {
+export function useTreats(): string[] {
   const { settings, voice, content, allow, child } = useApp();
   return useMemo(() => {
-    if (child.treatOn === localDate(Date.now())) return null;
-    const ready = availableExercises(
+    if (child.treatOn === localDate(Date.now())) return [];
+    return availableExercises(
       EXERCISES.filter((e) => e.treat),
       {
         position: settings.upToPosition,
@@ -60,7 +60,8 @@ export function useTreat(): string | null {
         hasLocalVoice: voice !== null,
         hasTouch: hasTouchScreen(),
       },
-    ).find((e) => canGenerate(e.module, buildGenerateContext({ content, allow, level: 1, recentWordIds: [], reviewQueue: [], seed: 1, names: e.names })));
-    return ready?.module.id ?? null;
+    )
+      .filter((e) => canGenerate(e.module, buildGenerateContext({ content, allow, level: 1, recentWordIds: [], reviewQueue: [], seed: 1, names: e.names })))
+      .map((e) => e.module.id);
   }, [settings, voice, content, allow, child.treatOn]);
 }

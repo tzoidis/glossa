@@ -22,6 +22,8 @@ export interface Child {
   wearing?: string[];
   /** the date (localDate) the day's treat was last played: once a day (PRD §5) */
   treatOn?: string;
+  /** the treats played at least once: one never played yet is shown as new (missing: see app/treats.ts) */
+  treatsSeen?: string[];
 }
 
 export interface Settings {

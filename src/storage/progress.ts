@@ -34,7 +34,8 @@ export async function recordAnswer(db: GlossaDb, answer: AnswerLog, roundCounter
  * A star for finishing the round, whatever the accuracy (PRD §5). The
  * first-attempt share, when given, moves that exercise's difficulty level.
  * The day's treat (`treatOn`: today's date) is no round: no star, no tick of the
- * review clock; it only records that today's treat was played.
+ * review clock; it only records that today's treat was played, and that this treat
+ * is not new any more.
  */
 export async function completeRound(
   db: GlossaDb,
@@ -45,7 +46,7 @@ export async function completeRound(
     const child = await db.children.get(childId);
     if (!child) return undefined;
     const updated: Child = result?.treatOn
-      ? { ...child, treatOn: result.treatOn }
+      ? { ...child, treatOn: result.treatOn, treatsSeen: [...new Set([...(child.treatsSeen ?? []), result.exerciseId])] }
       : { ...child, stars: child.stars + 1, roundsPlayed: (child.roundsPlayed ?? 0) + 1 };
     if (result && result.share !== null) {
       updated.levels = { ...child.levels, [result.exerciseId]: nextLevel(child.levels?.[result.exerciseId], result.share) };
@@ -133,4 +134,20 @@ export async function retireDecorations(db: GlossaDb, childId: string, prices: R
     if (child) await db.children.update(childId, { stars: child.stars + refund });
     return refund;
   });
+}
+
+/**
+ * «Σήμερα διάβασα»: the words read right at the first try since midnight, latest
+ * first, each once.
+ */
+export async function wordsReadToday(db: GlossaDb, childId: string, now = Date.now()): Promise<string[]> {
+  const midnight = new Date(now);
+  midnight.setHours(0, 0, 0, 0);
+  const answers = await db.answers.where('[childId+ts]').between([childId, midnight.getTime()], [childId, Infinity]).toArray();
+  const ids = answers
+    .filter((a) => a.correct && a.attempt === 1)
+    .sort((a, b) => b.ts - a.ts)
+    .map((a) => wordIdOf(a.itemId))
+    .filter((id): id is string => id !== null);
+  return [...new Set(ids)];
 }

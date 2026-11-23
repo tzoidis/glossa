@@ -578,6 +578,9 @@ button {
 
 .stars-row {
   display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
   gap: 1rem;
 }
 
@@ -771,6 +774,374 @@ button {
 .treat-button svg {
   width: 100%;
   height: 100%;
+}
+
+/* more than one treat: smaller, side by side; a new one wears a star */
+.treat-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 1rem;
+}
+
+.treat-row:not(.treat-row--1) .treat-button {
+  width: 7.5rem;
+  height: 6.5rem;
+}
+
+.treat-button {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.treat-button__new {
+  position: absolute;
+  top: -1rem;
+  right: -1rem;
+  line-height: 0;
+}
+
+/* «Σήμερα διάβασα»: a small card of today's pictures, and the card itself */
+.today-button {
+  display: inline-flex;
+  gap: 0.25rem;
+  align-items: center;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0.5rem 0.75rem;
+  border-radius: 1.25rem;
+  border: 0.25rem solid #d9a441;
+  background: #fff8e6;
+  box-shadow: 0 0.3125rem 0 #d9a441;
+}
+
+.today-card {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  background: #fff8e6;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1.5rem;
+  padding: max(var(--gutter), env(safe-area-inset-top)) var(--gutter) max(var(--gutter), env(safe-area-inset-bottom));
+  overflow-y: auto;
+}
+
+.today-card__words {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  width: min(100%, 30rem);
+}
+
+.today-card__word {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.today-card__picture {
+  flex: none;
+  width: 5rem;
+  height: 5rem;
+  min-width: 44px;
+  min-height: 44px;
+  border-radius: 1rem;
+  border: 0.1875rem solid var(--card-edge);
+  background: var(--card);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+span.today-card__picture {
+  border-style: dashed;
+  background: transparent;
+}
+
+.today-card__text {
+  font-family: 'Glossa Reading', system-ui, sans-serif;
+  font-size: min(3.25rem, calc(20rem / (var(--chars, 6) * 0.6)));
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+/* ---------- «Ζευγάρια» ---------- */
+
+.pair-card__word {
+  white-space: nowrap;
+}
+
+/* ---------- «Ο ταχυδρόμος» ---------- */
+
+.postman {
+  gap: 1.5rem;
+}
+
+.postman-bag {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  min-height: 9rem;
+}
+
+.envelope {
+  position: relative;
+  width: 17rem;
+  height: 9rem;
+  border-radius: 0.75rem;
+  border: 0.25rem solid #b08a4a;
+  background: #fffaf0;
+  box-shadow: 0 0.375rem 0 #b08a4a;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 0 0.75rem 1rem;
+  touch-action: none;
+  cursor: grab;
+  user-select: none;
+}
+
+.envelope__flap {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 45%;
+  fill: none;
+  stroke: #b08a4a;
+  stroke-width: 2.5;
+  vector-effect: non-scaling-stroke;
+}
+
+.envelope__word {
+  font-family: 'Glossa Reading', system-ui, sans-serif;
+  font-size: min(3.25rem, calc(15rem / (var(--chars, 6) * 0.6)));
+  color: var(--ink);
+  white-space: nowrap;
+  line-height: 1.1;
+}
+
+.postman-left {
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+}
+
+.postman-left__one {
+  width: 2.5rem;
+  height: 1.5rem;
+  border-radius: 0.25rem;
+  border: 0.1875rem solid #b08a4a;
+  background: #fffaf0;
+}
+
+.postman-street {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 1rem;
+}
+
+.postman-house {
+  position: relative;
+  width: 9.5rem;
+  height: 10.5rem;
+  min-width: 44px;
+  padding: 0;
+  border: none;
+  background: none;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+
+.postman-house__shape {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.postman-house__window {
+  position: relative;
+  margin-bottom: 1.25rem;
+  width: 6rem;
+  height: 6rem;
+  border-radius: 0.75rem;
+  border: 0.1875rem solid #8a5a2b;
+  background: #dff1fb;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.postman-house__window .picture {
+  width: 85% !important;
+  height: 85% !important;
+}
+
+.postman-house.faded {
+  opacity: 0.3;
+}
+
+.postman-house.hint .street-wall {
+  stroke: var(--accent);
+  stroke-width: 6;
+}
+
+.postman-house--in .street-wall {
+  fill: #e6f4ea;
+  stroke: var(--accent);
+}
+
+.postman-house:disabled {
+  opacity: 1;
+}
+
+/* the letter, delivered: on the roof */
+.postman-house__mail {
+  position: absolute;
+  top: 12%;
+  left: 50%;
+  width: 3rem;
+  height: 2rem;
+  translate: -50% 0;
+  border-radius: 0.25rem;
+  border: 0.1875rem solid #b08a4a;
+  background: #fffaf0;
+}
+
+/* ---------- «Η σούπα του Αγκαθούλη» ---------- */
+
+.soup {
+  gap: 1.25rem;
+}
+
+.soup-wanted {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.75rem;
+}
+
+.soup-wanted__one {
+  width: 5.5rem;
+  height: 5.5rem;
+  min-width: 44px;
+  border-radius: 50%;
+  border: 0.1875rem dashed var(--slot-edge);
+  background: var(--card);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.soup-wanted__one--found {
+  border-style: solid;
+  border-color: var(--accent);
+  background: #e6f4ea;
+}
+
+.soup-pot {
+  position: relative;
+  width: 21rem;
+  height: 12rem;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+}
+
+.soup-pot__shape {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.soup-pot__body {
+  fill: #c9604a;
+  stroke: #8a3b2b;
+  stroke-width: 3;
+}
+
+.soup-pot__handle {
+  fill: #8a3b2b;
+}
+
+.soup-pot__soup {
+  fill: #f0b54a;
+}
+
+.soup-pot__in {
+  position: relative;
+  display: flex;
+  gap: 0.25rem;
+  margin-top: 3.25rem;
+}
+
+.soup-pop {
+  position: absolute;
+  left: 50%;
+  top: -2rem;
+  translate: -50% 0;
+  line-height: 0;
+}
+
+.soup-cards {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.75rem;
+  max-width: 36rem;
+}
+
+.soup-card {
+  position: relative;
+  min-width: 6rem;
+  height: 4.75rem;
+  padding: 0 0.75rem;
+  border-radius: 1.25rem;
+  border: 0.25rem solid var(--card-edge);
+  background: var(--card);
+  box-shadow: 0 0.3125rem 0 var(--card-edge);
+  font-family: 'Glossa Reading', system-ui, sans-serif;
+  font-size: 2.5rem;
+  color: var(--ink);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  touch-action: none;
+  user-select: none;
+}
+
+.soup-card--in {
+  min-width: 5rem;
+  height: 4rem;
+  font-size: 2.125rem;
+  box-shadow: none;
+}
+
+.soup-card--empty {
+  border-style: dashed;
+  border-color: var(--slot-edge);
+  background: transparent;
+  box-shadow: none;
+}
+
+.soup-card.hint {
+  border-color: var(--accent);
+  box-shadow:
+    0 0.3125rem 0 var(--accent),
+    0 0 0 0.5rem rgba(47, 125, 74, 0.18);
 }
 
 /* ---------- «Ο Δρόμος των γραμμάτων» ---------- */
@@ -1406,6 +1777,18 @@ button {
   }
   .treat-button {
     animation: invite 2.4s ease-in-out infinite;
+  }
+  .treat-button__new {
+    animation: wonder 1.2s ease-in-out infinite;
+  }
+  .soup-pot--blup {
+    animation: shake 300ms ease-in-out 2;
+  }
+  .soup-pop {
+    animation: hop 700ms ease-out;
+  }
+  .envelope--back {
+    animation: shake 300ms ease-in-out 2;
   }
   .returned-letter {
     animation: fly-home 900ms cubic-bezier(0.2, 0.8, 0.3, 1.2) both;
@@ -2221,4 +2604,58 @@ button {
 
 .picture-choice.chosen {
   border-color: var(--accent, #2563eb);
+}
+
+/* the phase 3 treats on a phone */
+@media (max-width: 480px) {
+  .pair-card .pair-card__picture {
+    width: 80% !important;
+    height: 80% !important;
+  }
+
+  .envelope {
+    width: 14rem;
+    height: 7.5rem;
+  }
+
+  .envelope__word {
+    font-size: min(2.75rem, calc(12rem / (var(--chars, 6) * 0.6)));
+  }
+
+  .postman-house {
+    width: 7rem;
+    height: 8rem;
+  }
+
+  .postman-house__window {
+    width: 4.5rem;
+    height: 4.5rem;
+    margin-bottom: 0.875rem;
+  }
+
+  .soup-pot {
+    width: 16rem;
+    height: 9.5rem;
+  }
+
+  .soup-pot__in {
+    margin-top: 2.25rem;
+  }
+
+  .soup-card {
+    min-width: 4.5rem;
+    height: 3.75rem;
+    font-size: 2rem;
+  }
+
+  .soup-card--in {
+    min-width: 4rem;
+    height: 3.25rem;
+    font-size: 1.75rem;
+  }
+
+  .soup-wanted__one {
+    width: 4.25rem;
+    height: 4.25rem;
+  }
 }

@@ -21,6 +21,27 @@ test('a whole day, from «Πάμε!» to the parent screen', async ({ page }, in
   const errors = watchErrors(page);
   await page.goto('./?fast');
   await setUp(page, { upToPosition: POS, dailyLimitMinutes: 600, seenDemos: [], enabledExercises: null }, { roundsPlayed: 3, lettersReturned: POS - 2, stars: 9 });
+  // a few words read right this morning, so the day ends with a «Σήμερα διάβασα» card
+  // whatever the robot's luck (it taps at random, so it seldom gets one right at once)
+  await page.evaluate(async () => {
+    const db = await new Promise<IDBDatabase>((resolve, reject) => {
+      const r = indexedDB.open('glossa');
+      r.onsuccess = () => resolve(r.result);
+      r.onerror = () => reject(r.error);
+    });
+    const tx = db.transaction(['children', 'answers'], 'readwrite');
+    const child = await new Promise<{ id: string }>((resolve) => {
+      const q = tx.objectStore('children').getAll();
+      q.onsuccess = () => resolve(q.result[0]);
+    });
+    const morning = new Date();
+    morning.setHours(0, 1, 0, 0);
+    ['pie', 'apple', 'hen', 'water'].forEach((id, k) =>
+      tx.objectStore('answers').put({ id: `robot-${id}`, childId: child.id, ts: morning.getTime() + k, exerciseId: 'word-picture', itemId: `word:${id}`, target: '', given: '', correct: true, attempt: 1, position: k, soundsRight: false, usedListen: false, latencyMs: 1000 }),
+    );
+    await new Promise((r) => (tx.oncomplete = r));
+    db.close();
+  });
 
   // start
   await page.locator('.go').waitFor();
@@ -91,17 +112,32 @@ test('a whole day, from «Πάμε!» to the parent screen', async ({ page }, in
   expect(steps, 'the day reached its end').toBeLessThan(MAX_STEPS);
   expect(rounds, 'rounds played').toBe(3);
 
-  // end of the day, with the day's treat waiting in a bush
+  // end of the day, with the day's treats to pick from
   await page.waitForTimeout(1500);
   await checkLayout(page, 'end of the day');
   await shot(page, info, 'end of the day');
-  await expect(page.locator('.treat-button'), 'the treat is offered after a full day').toBeVisible();
-  await page.locator('.treat-button').click();
+
+  // «Σήμερα διάβασα»: the words read today
+  await expect(page.locator('.today-button'), 'the card of the words read today').toBeVisible();
+  await page.locator('.today-button').click();
+  await page.locator('.today-card').waitFor();
+  await checkLayout(page, 'today I read');
+  await checkLetters(page, POS, 'today I read');
+  await shot(page, info, 'today I read');
+  await page.locator('.today-card .icon-button').click();
+
+  const treats = page.locator('.treat-button');
+  await expect(treats.first(), 'a treat is offered after a full day').toBeVisible();
+  info.annotations.push({ type: 'treats', description: (await treats.evaluateAll((els) => els.map((e) => e.getAttribute('data-treat')))).join(', ') });
+  // a different treat at every screen size, so each is played somewhere
+  const pickTreat = Math.max(0, ['phone-upright', 'phone-sideways', 'tablet-upright', 'tablet-sideways'].indexOf(info.project.name)) % (await treats.count());
+  const treatId = await treats.nth(pickTreat).getAttribute('data-treat');
+  await treats.nth(pickTreat).click();
   await page.locator('.exercise-stage').waitFor();
   await page.waitForTimeout(400);
-  await checkLayout(page, 'treat: who hides in the bush');
-  await checkLetters(page, POS, 'treat: who hides in the bush');
-  await shot(page, info, 'treat: who hides in the bush');
+  await checkLayout(page, `treat: ${treatId}`);
+  await checkLetters(page, POS, `treat: ${treatId}`);
+  await shot(page, info, `treat: ${treatId}`);
   let taps = 0;
   while ((await visible(page, '.exercise-stage')) && taps++ < 300) {
     if (taps === 4) await shot(page, info, 'treat: playing');

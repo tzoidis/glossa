@@ -13,8 +13,8 @@ export interface DragHandlers {
   style: { transform?: string; zIndex?: number };
 }
 
-/** dropZone: CSS selector of elements that accept a drop. */
-export function useDragOrTap(onActivate: () => void, dropZone: string): DragHandlers {
+/** dropZone: CSS selector of elements that accept a drop; a drop passes the zone it landed on, a tap passes nothing. */
+export function useDragOrTap(onActivate: (zone?: Element) => void, dropZone: string): DragHandlers {
   const start = useRef<{ x: number; y: number } | null>(null);
   const [offset, setOffset] = useState<{ x: number; y: number } | null>(null);
 
@@ -35,11 +35,11 @@ export function useDragOrTap(onActivate: () => void, dropZone: string): DragHand
       setOffset(null);
       if (!wasDrag) return onActivate();
       const zones = document.querySelectorAll(dropZone);
-      const hit = [...zones].some((z) => {
+      const hit = [...zones].find((z) => {
         const r = z.getBoundingClientRect();
         return e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom;
       });
-      if (hit) onActivate();
+      if (hit) onActivate(hit);
     },
     onPointerCancel() {
       start.current = null;

@@ -15,7 +15,9 @@ import { firstLetter } from './firstLetter/index.ts';
 import { joinSyllables } from './joinSyllables/index.ts';
 import { lastSyllable } from './lastSyllable/index.ts';
 import { missingLetter } from './missingLetter/index.ts';
+import { postman } from './postman/index.ts';
 import { readStory } from './readStory/index.ts';
+import { soup } from './soup/index.ts';
 import { NotEnoughContent } from './pool.ts';
 import { spelling } from './spelling/index.ts';
 import { stress } from './stress/index.ts';
@@ -25,6 +27,7 @@ import { trueFalse } from './trueFalse/index.ts';
 import { upperLower } from './upperLower/index.ts';
 import { whichSyllable } from './whichSyllable/index.ts';
 import { whichWord } from './whichWord/index.ts';
+import { wordPairs } from './wordPairs/index.ts';
 import { wordPicture } from './wordPicture/index.ts';
 import type { ExerciseModule, GenerateContext } from './types.ts';
 
@@ -58,7 +61,10 @@ export interface ExerciseEntry {
    * its capital stays (games that split it into small letters would lose it)
    */
   names?: boolean;
-  /** played once a day after the three rounds (PRD §5), never offered as a station */
+  /**
+   * a daily treat (village review): one of them is played once a day after the three
+   * rounds (PRD §5), never offered as a station; a new one appears as the class advances
+   */
   treat?: boolean;
 }
 
@@ -86,7 +92,11 @@ export const EXERCISES: ExerciseEntry[] = [
   { module: dictation, mechanism: 'order', icon: '1F4DD', family: 'writing' },
   { module: endMark, mechanism: 'tap-choice', icon: '2753', family: 'sentences' },
   { module: spelling, mechanism: 'tap-choice', icon: '1F58A', family: 'writing' },
+  // the daily treats, in the order the class reaches them (`requires.minGraphemes`)
   { module: bush, mechanism: 'order', icon: '1F343', family: 'writing', treat: true },
+  { module: wordPairs, mechanism: 'memory', icon: '1F0CF', family: 'words', treat: true },
+  { module: postman, mechanism: 'order', icon: '1F4EE', family: 'words', treat: true },
+  { module: soup, mechanism: 'order', icon: '1F372', family: 'words', treat: true },
 ];
 
 export interface Availability {
