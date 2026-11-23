@@ -1,7 +1,7 @@
 // The star shop, opened from the star count in the village (PRD §5). Wordless like
 // every child screen: a picture and its price in stars. What the child cannot afford
 // yet is dimmed, and a tap on it says to gather more stars. An outfit already owned is
-// put on or taken off with a tap; a decoration goes to the village tray.
+// put on or taken off with a tap.
 
 import { useEffect, useState } from 'react';
 import { useApp } from '../app/AppContext.tsx';
@@ -86,7 +86,6 @@ export function ShopPanel({ onClose, onBought }: { onClose(): void; onBought(ite
         </IconButton>
       </div>
       <div className="shop__row">{SHOP.filter((i) => i.kind === 'outfit').map(tile)}</div>
-      <div className="shop__row">{SHOP.filter((i) => i.kind === 'decoration').map(tile)}</div>
     </div>
   );
 }

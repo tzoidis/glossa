@@ -61,12 +61,18 @@ test('a whole day, from «Πάμε!» to the parent screen', async ({ page }, in
     } else if (await visible(page, '.break')) {
       if (!seen.has('break')) {
         seen.add('break');
+        seen.delete('welcomed');
+        await page.waitForTimeout(700); // the new residents are read from the database
         await checkLayout(page, 'break');
         await shot(page, info, 'break');
       }
-      const tray = page.locator('.break .tray-item');
-      if (await tray.count()) await tray.first().click();
-      else await page.locator('.break .icon-button--primary').click();
+      // welcome one new resident, then on
+      const newcomer = page.locator('.break .newcomer:not(.newcomer--home)');
+      if ((await newcomer.count()) && !seen.has('welcomed')) {
+        seen.add('welcomed');
+        await newcomer.first().click();
+        await checkLetters(page, POS, 'break');
+      } else await page.locator('.break .icon-button--primary').click();
     } else if (await visible(page, '.exercise-stage')) {
       if (!seen.has('round')) {
         seen.add('round');
@@ -85,31 +91,53 @@ test('a whole day, from «Πάμε!» to the parent screen', async ({ page }, in
   expect(steps, 'the day reached its end').toBeLessThan(MAX_STEPS);
   expect(rounds, 'rounds played').toBe(3);
 
-  // end of the day
+  // end of the day, with the day's treat waiting in a bush
   await page.waitForTimeout(1500);
   await checkLayout(page, 'end of the day');
   await shot(page, info, 'end of the day');
+  await expect(page.locator('.treat-button'), 'the treat is offered after a full day').toBeVisible();
+  await page.locator('.treat-button').click();
+  await page.locator('.exercise-stage').waitFor();
+  await page.waitForTimeout(400);
+  await checkLayout(page, 'treat: who hides in the bush');
+  await checkLetters(page, POS, 'treat: who hides in the bush');
+  await shot(page, info, 'treat: who hides in the bush');
+  let taps = 0;
+  while ((await visible(page, '.exercise-stage')) && taps++ < 300) {
+    if (taps === 4) await shot(page, info, 'treat: playing');
+    if (!(await playStep(page, rng))) await page.waitForTimeout(150);
+  }
+  expect(taps, 'the treat ended').toBeLessThan(300);
+  await page.locator('main.done').waitFor();
+  await expect(page.locator('.treat-button'), 'once a day').toHaveCount(0);
 
-  // the village, with what was won and the letter board
+  // the street of letters, and a house with the words found
   await page.locator('main.done .icon-button:not(.icon-button--primary)').click();
   await page.locator('.village').waitFor();
   await page.waitForTimeout(800);
   await checkLayout(page, 'village');
   await checkLetters(page, POS, 'village');
   await shot(page, info, 'village');
+  // a house with someone found in it, if any
+  const lived = page.locator('.street-house').filter({ has: page.locator('.street-meter span:not([style*="width: 0%"])') });
+  await ((await lived.count()) ? lived.first() : page.locator('.street-house').first()).click();
+  await page.locator('.house-view').waitFor();
+  await page.waitForTimeout(400);
+  await checkLayout(page, 'a house');
+  await checkLetters(page, POS, 'a house');
+  await shot(page, info, 'a house');
+  await page.locator('.house-view .icon-button--primary').click();
 
-  // the star shop: a hat for Αγκαθούλης, a flower for the village
+  // the star shop: an outfit for Αγκαθούλης
   await page.locator('.star-count--shop').click();
   await page.locator('.shop').waitFor();
   await checkLayout(page, 'shop');
   await shot(page, info, 'shop');
   await page.locator('.shop__row').first().locator('.shop-item:not(.shop-item--locked)').first().click();
-  await page.locator('.shop__row').nth(1).locator('.shop-item:not(.shop-item--locked)').first().click();
   await page.waitForTimeout(500);
   await expect(page.locator('.shop .outfit')).toHaveCount(1);
   await shot(page, info, 'shop, after buying');
   await page.locator('.shop .icon-button--primary').click();
-  await page.locator('.village-bar .tray-item').last().click();
   await page.waitForTimeout(600);
   await checkLayout(page, 'village, dressed');
   await shot(page, info, 'village, dressed');

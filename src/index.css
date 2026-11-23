@@ -576,25 +576,6 @@ button {
   gap: 2rem;
 }
 
-.tray {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 1rem;
-  justify-content: center;
-  min-height: 6rem;
-}
-
-.tray-item {
-  width: 7rem;
-  height: 7rem;
-  border-radius: 1.75rem;
-  border: 3px dashed var(--card-edge);
-  background: var(--card);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
 .stars-row {
   display: flex;
   gap: 1rem;
@@ -607,69 +588,7 @@ button {
   gap: 0;
 }
 
-.village-scene {
-  position: relative;
-  flex: 1;
-  overflow: hidden;
-  background: var(--sky);
-}
-
-.village-sun {
-  position: absolute;
-  top: 6%;
-  right: 8%;
-  width: 6rem;
-  height: 6rem;
-  border-radius: 50%;
-  background: var(--sun);
-}
-
-.village-ground {
-  position: absolute;
-  left: -10%;
-  right: -10%;
-  bottom: 0;
-  height: 52%;
-  border-radius: 50% 50% 0 0 / 18% 18% 0 0;
-  background: var(--grass);
-  border-top: 0.375rem solid var(--grass-edge);
-}
-
-.village-mascot {
-  position: absolute;
-  left: 22%;
-  top: 40%;
-}
-
 /* the scenery: Αγκαθούλης's house, a tree and a pond, there from the first day */
-.village-house,
-.village-tree {
-  position: absolute;
-  pointer-events: none;
-}
-
-.village-house {
-  left: 2%;
-  top: 38%;
-}
-
-.village-tree {
-  right: 3%;
-  top: 30%;
-}
-
-.village-pond {
-  position: absolute;
-  right: 3%;
-  bottom: 3%;
-  width: 36%;
-  height: 22%;
-  border-radius: 50%;
-  background: radial-gradient(ellipse at 40% 35%, #b9e3f7, #6cbde3 70%);
-  border: 0.375rem solid #4fa3cc;
-  pointer-events: none;
-}
-
 /* what Αγκαθούλης wears, placed on the mascot drawing (viewBox 200×200, facing right) */
 .dressed {
   position: relative;
@@ -777,61 +696,341 @@ button {
 }
 
 /* a wooden signpost with the village name, once the child can read it */
-.village-sign {
-  position: absolute;
-  left: 50%;
-  top: 3%;
-  transform: translateX(-50%);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 0.375rem;
-  padding-bottom: 1.5rem;
-  background: linear-gradient(#8a5a2b, #8a5a2b) center bottom / 0.75rem 2rem no-repeat;
-  pointer-events: none;
-}
-
 /* the letters found, one row per unit of the book; the rest are empty slots */
-.letter-board {
-  display: flex;
-  flex-direction: column;
-  gap: 0.25rem;
-  padding: 0.375rem;
-  border-radius: 0.625rem;
-  background: #c98a4b;
-  border: 0.25rem solid #8a5a2b;
-}
-
-.letter-board__row {
-  display: flex;
-  gap: 0.25rem;
-}
-
-.letter-board__slot {
-  width: 1.75rem;
-  height: 1.75rem;
-  border-radius: 0.375rem;
-  border: 0.125rem dashed #fbe3c4;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-family: 'Glossa Reading', system-ui, sans-serif;
-  font-size: 1.125rem;
-  line-height: 1;
-  color: var(--ink);
-}
-
-.letter-board__slot--found {
-  border: 0.125rem solid #8a5a2b;
-  background: #fffaf0;
-}
-
 /* the mascot's reactions (motion itself only when not reduced) */
 .mascot-hop,
 .mascot-wonder {
   display: inline-block;
   transform-origin: 50% 90%;
   line-height: 0;
+}
+
+/* ---------- «Ποιος κρύβεται στον θάμνο;» ---------- */
+
+.bush-hide {
+  position: relative;
+  display: inline-block;
+}
+
+/* the bush covers all but the top of the picture */
+.bush-leaves {
+  position: absolute;
+  left: -15%;
+  bottom: -8%;
+  width: 130%;
+  height: 82%;
+  overflow: visible;
+}
+
+.bush-leaf {
+  transition:
+    transform 500ms ease-in,
+    opacity 500ms ease-in;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.bush-leaf--gone {
+  opacity: 0;
+  transform: translate(0, 40%) rotate(40deg) scale(0.5);
+}
+
+.bush-slot {
+  min-width: 4.25rem;
+}
+
+.bush-slot--filled {
+  border-style: solid;
+}
+
+.key--used,
+.key.key--used:disabled {
+  border-color: var(--accent);
+  background: #e6f4ea;
+  opacity: 1;
+  color: var(--ink);
+}
+
+.key.faded {
+  opacity: 0.3;
+  box-shadow: none;
+}
+
+/* the treat on the end-of-day screen */
+.treat-button {
+  width: 10rem;
+  height: 8.5rem;
+  min-width: 44px;
+  padding: 0.5rem;
+  border-radius: 2rem;
+  border: 0.25rem solid #4f8f3a;
+  background: #eaf6e2;
+  box-shadow: 0 0.375rem 0 #4f8f3a;
+}
+
+.treat-button svg {
+  width: 100%;
+  height: 100%;
+}
+
+/* ---------- «Ο Δρόμος των γραμμάτων» ---------- */
+
+.street {
+  background: linear-gradient(var(--sky) 0, var(--sky) 7rem, var(--grass) 7rem);
+}
+
+.village-bar.village-bar--top {
+  justify-content: space-between;
+  background: transparent;
+  padding-top: max(1rem, env(safe-area-inset-top));
+}
+
+/* one row of houses per unit of the book; scrolls inside if they do not fit */
+.street-rows {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  padding: 0.5rem var(--gutter) 1.5rem;
+}
+
+.street-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.75rem 0.375rem;
+  padding-bottom: 0.75rem;
+  border-bottom: 0.5rem solid #d9c49a; /* the street */
+}
+
+.street-house {
+  position: relative;
+  width: 6rem;
+  height: 7.5rem;
+  min-width: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.street-house svg {
+  width: 100%;
+  height: 6rem;
+}
+
+.street-roof {
+  fill: #c9604a;
+}
+.street-house--unit2 .street-roof {
+  fill: #4a7fc9;
+}
+.street-house--unit3 .street-roof {
+  fill: #8a5ab8;
+}
+.street-house--unit4 .street-roof {
+  fill: #2f9a8a;
+}
+
+.street-wall {
+  fill: #fffaf0;
+  stroke: #8a5a2b;
+  stroke-width: 3;
+}
+
+.street-door {
+  fill: #f3e2c4;
+  stroke: #8a5a2b;
+  stroke-width: 2;
+}
+
+.street-flag line {
+  stroke: #8a5a2b;
+  stroke-width: 3;
+}
+.street-flag path {
+  fill: #f2b632;
+}
+
+/* the letter on the door */
+.street-letter {
+  position: absolute;
+  top: 2.95rem;
+  left: 0;
+  right: 0;
+  text-align: center;
+  font-family: 'Glossa Reading', system-ui, sans-serif;
+  font-size: 2rem;
+  line-height: 1;
+  color: var(--ink);
+}
+
+.street-meter {
+  width: 80%;
+  height: 0.5rem;
+  margin-top: 0.375rem;
+  border-radius: 0.25rem;
+  background: rgba(255, 255, 255, 0.7);
+  overflow: hidden;
+}
+
+.street-meter span {
+  display: block;
+  height: 100%;
+  background: var(--accent);
+}
+
+/* a letter not learned yet: an empty plot, no letter */
+.street-plot {
+  width: 6rem;
+  height: 7.5rem;
+  border: 0.1875rem dashed rgba(138, 90, 43, 0.35);
+  border-radius: 0.75rem;
+}
+
+/* inside a house: its residents */
+.house-view {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  background: var(--bg);
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  padding: max(var(--gutter), env(safe-area-inset-top)) var(--gutter) max(var(--gutter), env(safe-area-inset-bottom));
+}
+
+.house-view__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.house-view__door {
+  min-width: 5.5rem;
+  height: 5.5rem;
+  padding: 0 0.75rem;
+  border-radius: 1rem;
+  border: 0.25rem solid #8a5a2b;
+  background: #f3e2c4;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'Glossa Reading', system-ui, sans-serif;
+  font-size: 3.5rem;
+  line-height: 1;
+  color: var(--ink);
+}
+
+.house-view__residents {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-content: flex-start;
+  gap: 1rem;
+}
+
+.resident {
+  width: 8rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.resident__picture {
+  width: 7rem;
+  height: 7rem;
+  border-radius: 1.25rem;
+  border: 0.25rem solid var(--card-edge);
+  background: var(--card);
+  box-shadow: 0 0.25rem 0 var(--card-edge);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.resident--to-meet .resident__picture {
+  border-style: dashed;
+  box-shadow: none;
+  background: transparent;
+}
+
+/* someone still to meet: only the shape */
+.picture--shadow {
+  filter: grayscale(1) brightness(0);
+  opacity: 0.18;
+}
+
+.resident__word {
+  min-height: 2.25rem;
+  font-family: 'Glossa Reading', system-ui, sans-serif;
+  font-size: 1.75rem;
+  line-height: 1.2;
+  color: var(--ink);
+}
+
+/* the break: new residents */
+.newcomers {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 1rem;
+}
+
+.newcomer {
+  position: relative;
+  width: 8.5rem;
+  padding: 0.75rem 0.5rem 0.5rem;
+  border-radius: 1.5rem;
+  border: 0.25rem solid var(--card-edge);
+  background: var(--card);
+  box-shadow: 0 0.375rem 0 var(--card-edge);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25rem;
+  color: var(--ink);
+}
+
+.newcomer__word {
+  min-height: 2rem;
+  font-family: 'Glossa Reading', system-ui, sans-serif;
+  font-size: 1.625rem;
+  line-height: 1.2;
+}
+
+/* the letter of its house, on a little door */
+.newcomer__house {
+  position: absolute;
+  top: -0.875rem;
+  right: -0.875rem;
+  min-width: 2.75rem;
+  height: 2.75rem;
+  padding: 0 0.375rem;
+  border-radius: 0.625rem 0.625rem 0.25rem 0.25rem;
+  border: 0.1875rem solid #8a5a2b;
+  background: #f3e2c4;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'Glossa Reading', system-ui, sans-serif;
+  font-size: 1.5rem;
+  line-height: 1;
+}
+
+.newcomer--home {
+  opacity: 0.45;
+  border-color: var(--accent);
+  box-shadow: 0 0.375rem 0 var(--accent);
 }
 
 /* ---------- a letter comes back ---------- */
@@ -883,19 +1082,6 @@ button {
   height: 100%;
 }
 
-.village-sign > span {
-  display: block;
-  padding: 0.375rem 1.375rem 0.625rem;
-  border-radius: 0.625rem;
-  background: #c98a4b;
-  border: 0.25rem solid #8a5a2b;
-  color: #fffaf0;
-  font-family: 'Glossa Reading', system-ui, sans-serif;
-  font-size: 2.5rem;
-  line-height: 1.1;
-  white-space: nowrap;
-}
-
 .mascot-name {
   margin: -0.5rem 0 0;
   font-family: 'Glossa Reading', system-ui, sans-serif;
@@ -903,38 +1089,7 @@ button {
   color: var(--ink);
 }
 
-.village-item {
-  position: absolute;
-  transform: translate(-50%, -50%);
-  touch-action: none;
-  cursor: grab;
-}
-
-.village-item--moving {
-  transform: translate(-50%, -50%) scale(1.2);
-  filter: drop-shadow(0 0.5rem 0.375rem rgb(0 0 0 / 0.25));
-  z-index: 10;
-  cursor: grabbing;
-}
-
 /* a new item following the finger from the tray to the scene */
-.village-ghost {
-  position: fixed;
-  transform: translate(-50%, -50%) scale(1.2);
-  filter: drop-shadow(0 0.5rem 0.375rem rgb(0 0 0 / 0.25));
-  pointer-events: none;
-  z-index: 20;
-}
-
-.village-bar .tray-item {
-  /* sideways swipes still scroll the tray; any other move lifts the item */
-  touch-action: pan-x;
-}
-
-.tray-item--lifted {
-  opacity: 0.3;
-}
-
 .village-bar {
   display: flex;
   align-items: center;
@@ -942,24 +1097,6 @@ button {
   padding: 1rem max(var(--gutter), env(safe-area-inset-right)) max(1rem, env(safe-area-inset-bottom))
     max(var(--gutter), env(safe-area-inset-left));
   background: var(--bg);
-}
-
-.village-bar .tray {
-  flex: 1;
-  min-height: 0;
-  flex-wrap: nowrap;
-  justify-content: flex-start;
-  overflow-x: auto;
-  padding: 0.25rem;
-}
-
-.village-bar .tray-item {
-  flex: none;
-}
-
-.village-bar .tray-item {
-  width: 5.5rem;
-  height: 5.5rem;
 }
 
 .star-count {
@@ -1226,13 +1363,15 @@ button {
   .go,
   .station,
   .icon-button,
-  .tray-item {
+  .street-house,
+  .newcomer {
     transition: transform 120ms ease-out;
   }
   .go:active,
   .station:active,
   .icon-button:active,
-  .tray-item:active {
+  .street-house:active,
+  .newcomer:active {
     transform: scale(0.95);
   }
   .stations .station {
@@ -1243,10 +1382,6 @@ button {
   }
   .stations .station:nth-child(3) {
     animation-delay: 1.6s;
-  }
-  .village-item,
-  .arrived-item {
-    animation: pop-in 400ms ease-out;
   }
   .letter-tile.shake,
   .syllable-tile.shake,
@@ -1265,6 +1400,12 @@ button {
   }
   .mascot-wonder {
     animation: wonder 900ms ease-in-out;
+  }
+  .bush-hide--out {
+    animation: hop 600ms ease-out 2;
+  }
+  .treat-button {
+    animation: invite 2.4s ease-in-out infinite;
   }
   .returned-letter {
     animation: fly-home 900ms cubic-bezier(0.2, 0.8, 0.3, 1.2) both;
@@ -1741,11 +1882,6 @@ button {
   }
 
   /* the village board: rem is small here, so the letters get a floor */
-  .letter-board__slot {
-    width: max(1.75rem, 22px);
-    height: max(1.75rem, 22px);
-    font-size: max(1.125rem, 15px);
-  }
 }
 
 .dictation-slot {
@@ -1919,21 +2055,6 @@ button {
 }
 
 /* the break: what the child places pops into a small village strip */
-.arrived-item {
-  display: inline-flex;
-}
-
-.break-village {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  min-height: 5rem;
-  padding: 0.5rem 1rem;
-  border-radius: 1.5rem;
-  background: #e3f2d3;
-  border: 3px solid var(--card-edge);
-}
-
 /* «Τι μπαίνει στο τέλος;» and «Ποιο γράφεται σωστά;» */
 .end-gap {
   display: inline-block;

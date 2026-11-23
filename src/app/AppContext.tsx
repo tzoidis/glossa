@@ -10,6 +10,8 @@ import { t } from '../i18n.ts';
 import { Mascot } from '../ui/Mascot.tsx';
 import { setPhotos } from '../ui/Picture.tsx';
 import { markLettersReturned } from './lettersReturn.ts';
+import { retireDecorations } from '../storage/progress.ts';
+import { RETIRED } from '../village/shop.ts';
 import { CONTENT, defaultPosition, photoImageId, withCustomWords, type Content } from './content.ts';
 
 export interface App {
@@ -81,6 +83,7 @@ export function AppProvider({ children, audio, dbName, fallback }: AppProviderPr
       const settings = await ensureChild(db, defaultPosition());
       // the letters already taught at first start are found already: only later ones return with a celebration
       if ((await db.children.get(DEFAULT_CHILD_ID))?.lettersReturned === undefined) await markLettersReturned(db, DEFAULT_CHILD_ID, settings.upToPosition);
+      await retireDecorations(db, DEFAULT_CHILD_ID, RETIRED);
       const child = (await db.children.get(DEFAULT_CHILD_ID))!;
       const customWords = await db.customWords.where('childId').equals(DEFAULT_CHILD_ID).toArray();
       const service = audio ?? createBrowserAudioService(async (key) => (await db.recordings.get(key))?.blob, bundledUrl);

@@ -33,16 +33,20 @@ export async function recordAnswer(db: GlossaDb, answer: AnswerLog, roundCounter
 /**
  * A star for finishing the round, whatever the accuracy (PRD §5). The
  * first-attempt share, when given, moves that exercise's difficulty level.
+ * The day's treat (`treatOn`: today's date) is no round: no star, no tick of the
+ * review clock; it only records that today's treat was played.
  */
 export async function completeRound(
   db: GlossaDb,
   childId: string,
-  result?: { exerciseId: string; share: number | null },
+  result?: { exerciseId: string; share: number | null; treatOn?: string },
 ): Promise<Child | undefined> {
   return db.transaction('rw', db.children, async () => {
     const child = await db.children.get(childId);
     if (!child) return undefined;
-    const updated: Child = { ...child, stars: child.stars + 1, roundsPlayed: (child.roundsPlayed ?? 0) + 1 };
+    const updated: Child = result?.treatOn
+      ? { ...child, treatOn: result.treatOn }
+      : { ...child, stars: child.stars + 1, roundsPlayed: (child.roundsPlayed ?? 0) + 1 };
     if (result && result.share !== null) {
       updated.levels = { ...child.levels, [result.exerciseId]: nextLevel(child.levels?.[result.exerciseId], result.share) };
     }
@@ -92,7 +96,7 @@ export async function nextLetterDue(db: GlossaDb, childId: string, since: number
 
 /**
  * Spends stars in the shop (PRD §5). An outfit is bought once and put on at once; a
- * decoration joins the village tray. False, and nothing changes, if the stars are not
+ * decoration (no longer sold) would join the world list. False, and nothing changes, if the stars are not
  * enough or the outfit is already owned.
  */
 export async function buyShopItem(db: GlossaDb, childId: string, item: { id: string; kind: 'outfit' | 'decoration'; price: number }, wearAfter: (current: string[]) => string[], now = Date.now()): Promise<boolean> {
@@ -113,4 +117,20 @@ export async function buyShopItem(db: GlossaDb, childId: string, item: { id: str
 /** Puts on or takes off an outfit already owned. */
 export async function setWearing(db: GlossaDb, childId: string, wearing: string[]): Promise<void> {
   await db.children.update(childId, { wearing });
+}
+
+/**
+ * The street replaced the village lawn (village review phase 2): decorations bought
+ * before are taken away and their stars given back. Runs at start; nothing to do after.
+ */
+export async function retireDecorations(db: GlossaDb, childId: string, prices: Readonly<Record<string, number>>): Promise<number> {
+  return db.transaction('rw', db.children, db.world, async () => {
+    const decorations = await db.world.where('childId').equals(childId).filter((i) => i.kind === 'decoration').toArray();
+    if (decorations.length === 0) return 0;
+    const refund = decorations.reduce((sum, d) => sum + (prices[d.ref] ?? 0), 0);
+    await db.world.bulkDelete(decorations.map((d) => d.id));
+    const child = await db.children.get(childId);
+    if (child) await db.children.update(childId, { stars: child.stars + refund });
+    return refund;
+  });
 }

@@ -20,6 +20,8 @@ export interface Child {
   lettersReturned?: number;
   /** shop outfits Αγκαθούλης has on (src/village/shop.ts), one per place */
   wearing?: string[];
+  /** the date (localDate) the day's treat was last played: once a day (PRD §5) */
+  treatOn?: string;
 }
 
 export interface Settings {

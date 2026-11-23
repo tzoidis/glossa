@@ -6,6 +6,7 @@ import { article } from './article/index.ts';
 import { blendSounds } from './blendSounds/index.ts';
 import { buildSentence } from './buildSentence/index.ts';
 import { buildWord } from './buildWord/index.ts';
+import { bush } from './bush/index.ts';
 import { dictation } from './dictation/index.ts';
 import { digraph } from './digraph/index.ts';
 import { endMark } from './endMark/index.ts';
@@ -57,6 +58,8 @@ export interface ExerciseEntry {
    * its capital stays (games that split it into small letters would lose it)
    */
   names?: boolean;
+  /** played once a day after the three rounds (PRD §5), never offered as a station */
+  treat?: boolean;
 }
 
 export const EXERCISES: ExerciseEntry[] = [
@@ -83,6 +86,7 @@ export const EXERCISES: ExerciseEntry[] = [
   { module: dictation, mechanism: 'order', icon: '1F4DD', family: 'writing' },
   { module: endMark, mechanism: 'tap-choice', icon: '2753', family: 'sentences' },
   { module: spelling, mechanism: 'tap-choice', icon: '1F58A', family: 'writing' },
+  { module: bush, mechanism: 'order', icon: '1F343', family: 'writing', treat: true },
 ];
 
 export interface Availability {

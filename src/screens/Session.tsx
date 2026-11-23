@@ -1,6 +1,6 @@
 // One session: 3 rounds, breaks, station choices, daily time limit (PRD §5).
 
-import { useEffect, useReducer } from 'react';
+import { useEffect, useReducer, useState } from 'react';
 import { useApp } from '../app/AppContext.tsx';
 import { sessionReducer, startSession } from '../engine/session.ts';
 import { t } from '../i18n.ts';
@@ -11,7 +11,8 @@ import { DressedMascot } from '../village/DressedMascot.tsx';
 import { BreakView } from './BreakView.tsx';
 import { RoundPlayer } from './RoundPlayer.tsx';
 import { StationChoice } from './StationChoice.tsx';
-import { useStations } from './useStations.ts';
+import { useStations, useTreat } from './useStations.ts';
+import { BushPeek } from '../ui/Icons.tsx';
 
 const TICK_MS = 15_000;
 
@@ -19,7 +20,11 @@ export function Session({ firstExerciseId, onHome, onVillage }: { firstExerciseI
   const { db, child, settings, audio } = useApp();
   const [state, dispatch] = useReducer(sessionReducer, firstExerciseId, startSession);
   const nextStations = useStations();
+  const treatId = useTreat();
+  const [treat, setTreat] = useState(false);
   const { phase } = state;
+  // after a full day (not when the time ran out), something hides in a bush
+  const offerTreat = phase.kind === 'done' && phase.reason === 'complete' && treatId !== null && !treat;
 
   // Count play time while the app is visible; stored, so a reload does not reset it.
   useEffect(() => {
@@ -41,11 +46,25 @@ export function Session({ firstExerciseId, onHome, onVillage }: { firstExerciseI
   }, [db, child.id, settings.dailyLimitMinutes]);
 
   useEffect(() => {
+    if (treat) return;
     const key = phase.kind === 'choose' ? 'choose-station' : phase.kind === 'done' ? (phase.reason === 'limit' ? 'see-you-tomorrow' : 'round-complete') : null;
     if (!key) return;
-    void audio.play({ kind: 'instruction', key });
+    const run = audio.sequence();
+    void (async () => {
+      await audio.play({ kind: 'instruction', key });
+      if (offerTreat && run.alive()) await audio.play({ kind: 'instruction', key: 'bush-invite' });
+    })();
     return () => audio.stop();
-  }, [phase, audio]);
+  }, [phase, audio, treat, offerTreat]);
+
+  if (treat && treatId) {
+    const back = () => setTreat(false);
+    return (
+      <main className="screen session">
+        <RoundPlayer key="treat" exerciseId={treatId} treat onComplete={back} onSkip={back} onLeave={onHome} />
+      </main>
+    );
+  }
 
   switch (phase.kind) {
     case 'play':
@@ -88,6 +107,11 @@ export function Session({ firstExerciseId, onHome, onVillage }: { firstExerciseI
                 <StarIcon key={i} size={72} />
               ))}
             </div>
+          )}
+          {offerTreat && (
+            <button type="button" className="treat-button" aria-label={t('treat.open')} onClick={() => setTreat(true)}>
+              <BushPeek />
+            </button>
           )}
           <div className="button-row">
             <IconButton label={t('nav.village')} onClick={onVillage}>

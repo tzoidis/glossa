@@ -1,102 +1,75 @@
-// Break between rounds (PRD §5): the child places what they won in the village.
+// Break between rounds (PRD §5): the words just found are new residents of the
+// street. Each one shows its picture, its written word and the letter of its house;
+// a tap says the word and sends it home (village review phase 2: no more placing
+// pictures on a lawn). Whoever is not tapped moves in anyway the next time.
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useApp } from '../app/AppContext.tsx';
+import { isTextAllowed } from '../engine/allowedWords.ts';
+import type { Word } from '../engine/types.ts';
+import { wordGraphemes } from '../exercises/pool.ts';
 import { t } from '../i18n.ts';
 import { placeWorldItem, worldItems } from '../storage/progress.ts';
 import type { WorldItem } from '../storage/schema.ts';
 import { IconButton } from '../ui/IconButton.tsx';
-import { NextIcon, VillageIcon } from '../ui/Icons.tsx';
-import { DressedMascot } from '../village/DressedMascot.tsx';
+import { NextIcon } from '../ui/Icons.tsx';
 import { Picture } from '../ui/Picture.tsx';
-import { freeSpot, randomSpotIn, zoneOf, type Spot } from '../village/zones.ts';
+import { DressedMascot } from '../village/DressedMascot.tsx';
 
-export function useItemLabel() {
-  const { content } = useApp();
-  return (item: WorldItem) => (item.kind === 'word' ? (content.wordsById.get(item.ref)?.text ?? item.ref) : t('shop.decoration'));
-}
-
-/** The picture of a won item; none when its word left the bank (it is then not shown at all), or for an outfit (worn, not placed). */
-function imageOf(content: ReturnType<typeof useApp>['content'], item: WorldItem): string | undefined {
-  if (item.kind === 'outfit') return undefined;
-  return item.kind === 'word' ? content.wordsById.get(item.ref)?.imageId : item.ref;
-}
-
-/** The child's won items that still have a picture. */
-export function useShownItems() {
-  const { db, child, content } = useApp();
-  return () => worldItems(db, child.id).then((all) => all.filter((i) => imageOf(content, i)));
-}
-
-export function useUnplaced() {
-  const { db, content } = useApp();
-  const shown = useShownItems();
-  const [items, setItems] = useState<WorldItem[]>([]);
-  const taken = useRef<Spot[]>([]);
-  const load = () =>
-    shown().then((all) => {
-      setItems(all.filter((i) => i.x === null));
-      taken.current = all.flatMap((i) => (i.x !== null && i.y !== null ? [{ x: i.x, y: i.y }] : []));
-    });
-  useEffect(() => {
-    void load();
-  }, []); // once per mount; reload() after buying a decoration
-  /** at `spot` (scene percent) when dropped there, else on a free spot of its place (pond, sky, garden, meadow) */
-  const place = (item: WorldItem, spot = freeSpot(taken.current, () => randomSpotIn(zoneOf(item.kind === 'word' ? content.wordsById.get(item.ref) : undefined)))) => {
-    const { x, y } = spot;
-    taken.current = [...taken.current, spot];
-    setItems((list) => list.filter((i) => i.id !== item.id));
-    return placeWorldItem(db, item.id, x, y);
-  };
-  return { items, place, reload: load };
-}
-
-export function WorldItemPicture({ item, size }: { item: WorldItem; size: number }) {
-  const { content } = useApp();
-  const imageId = imageOf(content, item);
-  return imageId ? <Picture imageId={imageId} size={size} /> : null;
-}
+/** at most this many new residents a break: the rest wait for the next one */
+const PER_BREAK = 6;
 
 export function BreakView({ onContinue }: { onContinue(): void }) {
-  const { audio } = useApp();
-  const { items, place } = useUnplaced();
-  const label = useItemLabel();
-  // what was placed in this break, shown arriving in the village (UI review: it used to just vanish)
-  const [arrived, setArrived] = useState<WorldItem[]>([]);
+  const { db, child, content, allow, audio } = useApp();
+  const [newcomers, setNewcomers] = useState<{ item: WorldItem; word: Word }[]>([]);
+  const [home, setHome] = useState<string[]>([]);
+
+  useEffect(() => {
+    void worldItems(db, child.id).then((all) =>
+      setNewcomers(
+        all
+          .filter((i) => i.kind === 'word' && i.x === null)
+          .flatMap((item) => {
+            const word = content.wordsById.get(item.ref);
+            return word?.imageId ? [{ item, word }] : [];
+          })
+          .slice(0, PER_BREAK),
+      ),
+    );
+  }, [db, child.id, content]);
 
   useEffect(() => {
     void audio.play({ kind: 'instruction', key: 'break' });
     return () => audio.stop();
   }, [audio]);
 
+  const welcome = (item: WorldItem, word: Word) => {
+    audio.stop();
+    void audio.play({ kind: 'word', key: word.id, text: word.text });
+    if (home.includes(item.id)) return;
+    setHome((h) => [...h, item.id]);
+    // placed = moved in (the street shows every word found; the place is not used any more)
+    void placeWorldItem(db, item.id, 0, 0);
+  };
+
   return (
     <div className="break">
-      <span key={arrived.length} className="mascot-hop">
-        <DressedMascot mood="happy" size={180} />
+      <span key={home.length} className="mascot-hop">
+        <DressedMascot mood="happy" size={160} />
       </span>
-      <div className="break-village" aria-hidden>
-        <VillageIcon />
-        {arrived.map((item) => (
-          <span key={item.id} className="arrived-item">
-            <WorldItemPicture item={item} size={56} />
-          </span>
-        ))}
-      </div>
-      <div className="tray">
-        {items.map((item) => (
-          <button
-            key={item.id}
-            type="button"
-            className="tray-item"
-            aria-label={label(item)}
-            onClick={() => {
-              setArrived((a) => [...a, item]);
-              void place(item);
-            }}
-          >
-            <WorldItemPicture item={item} size={88} />
-          </button>
-        ))}
+      <div className="newcomers">
+        {newcomers.map(({ item, word }) => {
+          const moved = home.includes(item.id);
+          return (
+            <button key={item.id} type="button" className={`newcomer${moved ? ' newcomer--home' : ''}`} aria-label={t('exercise.listen')} onClick={() => welcome(item, word)}>
+              <Picture imageId={word.imageId!} size={80} />
+              <span className="newcomer__word">{isTextAllowed(word.text, allow) ? word.text : ''}</span>
+              <span className="newcomer__house" aria-hidden>
+                {wordGraphemes(word)[0]}
+              </span>
+            </button>
+          );
+        })}
       </div>
       <IconButton label={t('nav.next')} variant="primary" onClick={onContinue}>
         <NextIcon />

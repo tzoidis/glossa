@@ -3,7 +3,11 @@ import { useApp } from '../app/AppContext.tsx';
 import { hasTouchScreen } from '../app/device.ts';
 import { buildGenerateContext } from '../app/generateContext.ts';
 import { pickStations } from '../engine/session.ts';
+import { localDate } from '../storage/schema.ts';
 import { availableExercises, canGenerate, EXERCISES, findExercise, STAGE_WEIGHTS, type Stage } from '../exercises/registry.ts';
+
+/** the games offered as stations: a treat comes after the day's rounds instead */
+const STATIONS = EXERCISES.filter((e) => !e.treat);
 
 /** transition before any letter; units 1-2; from unit 3 on, reading proper */
 export function stageAt(position: number, unit3Start: number): Stage {
@@ -16,7 +20,7 @@ export function useStations() {
   // (skills come from the units reached: «question-mark» in unit 5 and so on)
   const available = useMemo(
     () =>
-      availableExercises(EXERCISES, {
+      availableExercises(STATIONS, {
         position: settings.upToPosition,
         enabledExercises: settings.enabledExercises,
         knownExercises: settings.knownExercises,
@@ -36,4 +40,27 @@ export function useStations() {
     },
     [available],
   );
+}
+
+/**
+ * The day's treat (PRD §5): the first treat game that is switched on and can fill a
+ * round now, if it has not been played today. Null otherwise.
+ */
+export function useTreat(): string | null {
+  const { settings, voice, content, allow, child } = useApp();
+  return useMemo(() => {
+    if (child.treatOn === localDate(Date.now())) return null;
+    const ready = availableExercises(
+      EXERCISES.filter((e) => e.treat),
+      {
+        position: settings.upToPosition,
+        enabledExercises: settings.enabledExercises,
+        knownExercises: settings.knownExercises,
+        skills: allow.skills,
+        hasLocalVoice: voice !== null,
+        hasTouch: hasTouchScreen(),
+      },
+    ).find((e) => canGenerate(e.module, buildGenerateContext({ content, allow, level: 1, recentWordIds: [], reviewQueue: [], seed: 1, names: e.names })));
+    return ready?.module.id ?? null;
+  }, [settings, voice, content, allow, child.treatOn]);
 }

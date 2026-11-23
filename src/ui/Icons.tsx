@@ -75,3 +75,15 @@ export const StarIcon = ({ size = 40 }: { size?: number }) => (
     />
   </svg>
 );
+
+/** A bush with two ears peeking out: the day's treat («Ποιος κρύβεται στον θάμνο;»). */
+export const BushPeek = () => (
+  <svg viewBox="0 0 120 100" aria-hidden>
+    <path d="M44 40 L40 14 L56 34 Z" fill="#a0785a" />
+    <path d="M70 34 L84 12 L82 40 Z" fill="#a0785a" />
+    <circle cx="30" cy="66" r="24" fill="#5fa847" />
+    <circle cx="60" cy="54" r="28" fill="#6cbf52" />
+    <circle cx="90" cy="66" r="24" fill="#5fa847" />
+    <ellipse cx="60" cy="82" rx="54" ry="16" fill="#4f8f3a" />
+  </svg>
+);

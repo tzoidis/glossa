@@ -11,6 +11,7 @@ import type { AnswerLog, Level, Round } from '../engine/types.ts';
 import { findExercise } from '../exercises/registry.ts';
 import { DemoProvider, InstructionHeard } from '../exercises/shared/demo.tsx';
 import { completeRound, dueReviewKeys, recentWordIds, recordAnswer } from '../storage/progress.ts';
+import { localDate } from '../storage/schema.ts';
 import { RoundBar, type Reaction } from './RoundBar.tsx';
 
 /** what a question is about: its word, or its target for questions without one (a syllable) */
@@ -22,7 +23,20 @@ const wordIdOfItem = (item: unknown) => {
 /** memory logs one answer per pair, not per board: no pebbles there */
 const NO_PEBBLES = new Set(['upper-lower']);
 
-export function RoundPlayer({ exerciseId, onComplete, onSkip, onLeave }: { exerciseId: string; onComplete(): void; onSkip(): void; onLeave(): void }) {
+export function RoundPlayer({
+  exerciseId,
+  treat = false,
+  onComplete,
+  onSkip,
+  onLeave,
+}: {
+  exerciseId: string;
+  /** the day's treat after the rounds: no star (see completeRound) */
+  treat?: boolean;
+  onComplete(): void;
+  onSkip(): void;
+  onLeave(): void;
+}) {
   const app = useApp();
   const { db, child } = app;
   const entry = findExercise(exerciseId);
@@ -127,7 +141,7 @@ export function RoundPlayer({ exerciseId, onComplete, onSkip, onLeave }: { exerc
   const complete = () => {
     if (finished.current) return;
     finished.current = true;
-    void completeRound(db, child.id, { exerciseId, share: firstAttemptShare(answers.current) })
+    void completeRound(db, child.id, { exerciseId, share: firstAttemptShare(answers.current), ...(treat ? { treatOn: localDate(Date.now()) } : {}) })
       .then(() => app.refresh())
       .finally(onComplete);
   };
