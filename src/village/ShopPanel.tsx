@@ -11,12 +11,18 @@ import { IconButton } from '../ui/IconButton.tsx';
 import { CheckIcon, NextIcon, StarIcon } from '../ui/Icons.tsx';
 import { Picture } from '../ui/Picture.tsx';
 import { Dressed } from './DressedMascot.tsx';
-import { SHOP, takingOff, wearing, type ShopItem } from './shop.ts';
+import { unitReached } from '../engine/allowedWords.ts';
+import { shopNow, takingOff, wearing, type ShopItem } from './shop.ts';
 
 export function ShopPanel({ onClose, onBought }: { onClose(): void; onBought(item: ShopItem): void }) {
-  const { db, child, audio, refresh } = useApp();
+  const { db, child, audio, refresh, content, settings } = useApp();
   const [owned, setOwned] = useState<Set<string>>(new Set());
   const worn = child.wearing ?? [];
+  const reached = (id: number) => {
+    const unit = content.curriculum.units.find((u) => u.id === id);
+    return unit !== undefined && unitReached(unit, content.order, settings.upToPosition);
+  };
+  const { items, fresh } = shopNow(reached, owned);
 
   useEffect(() => {
     void audio.play({ kind: 'instruction', key: 'shop' });
@@ -61,6 +67,11 @@ export function ShopPanel({ onClose, onBought }: { onClose(): void; onBought(ite
         onClick={() => void tap(item)}
       >
         <Picture imageId={item.id} size={64} />
+        {fresh.has(item.id) && (
+          <span className="shop-item__new" aria-hidden>
+            <StarIcon size={26} />
+          </span>
+        )}
         {have ? (
           <span className="shop-item__price">{on && <CheckIcon />}</span>
         ) : (
@@ -85,7 +96,7 @@ export function ShopPanel({ onClose, onBought }: { onClose(): void; onBought(ite
           <NextIcon />
         </IconButton>
       </div>
-      <div className="shop__row">{SHOP.filter((i) => i.kind === 'outfit').map(tile)}</div>
+      <div className="shop__row">{items.map(tile)}</div>
     </div>
   );
 }

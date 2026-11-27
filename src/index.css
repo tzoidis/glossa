@@ -620,6 +620,20 @@ button {
   top: 78%;
 }
 
+/* held in front of him (he faces right) */
+.outfit--hand {
+  left: 86%;
+  top: 74%;
+}
+
+/* outfits that came with the newest unit */
+.shop-item__new {
+  position: absolute;
+  top: -0.75rem;
+  right: -0.75rem;
+  line-height: 0;
+}
+
 /* the star shop */
 .star-count--shop {
   border: 3px solid var(--card-edge);
@@ -639,7 +653,8 @@ button {
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
+  /* many outfits by the end of the year: scrolls, and the top stays reachable */
+  justify-content: safe center;
   gap: 1.25rem;
   padding: max(var(--gutter), env(safe-area-inset-top)) var(--gutter) max(var(--gutter), env(safe-area-inset-bottom));
   overflow-y: auto;

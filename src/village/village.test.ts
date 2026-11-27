@@ -7,7 +7,7 @@ import { ensureChild, openDb, type GlossaDb } from '../storage/db.ts';
 import { buyShopItem, retireDecorations, setWearing } from '../storage/progress.ts';
 import { DEFAULT_CHILD_ID } from '../storage/schema.ts';
 import { pictureUrl } from '../ui/Picture.tsx';
-import { RETIRED, SHOP, shopItem, takingOff, wearing } from './shop.ts';
+import { RETIRED, SHOP, shopItem, shopNow, takingOff, wearing } from './shop.ts';
 import { buildStreet } from './street.ts';
 
 const dbs: GlossaDb[] = [];
@@ -67,7 +67,23 @@ describe('star shop', () => {
     }
   });
 
-  it('wears one outfit per place', () => {
+  it('brings new outfits with each unit, never takes one away, and marks the newest', () => {
+    const upTo = (n: number) => (unit: number) => unit <= n;
+    const start = shopNow(upTo(1), new Set());
+    expect(start.items.length).toBeGreaterThanOrEqual(4);
+    expect(start.fresh.size).toBe(0);
+    const unit3 = shopNow(upTo(3), new Set(['1F388']));
+    expect(unit3.items.length).toBeGreaterThan(start.items.length);
+    expect([...unit3.fresh].every((id) => shopItem(id)!.unit === 3)).toBe(true);
+    expect(unit3.fresh.size).toBeGreaterThan(0);
+    // bought at unit 2, the letters moved back: still there
+    expect(shopNow(upTo(1), new Set(['1F388'])).items.map((i) => i.id)).toContain('1F388');
+    expect(shopNow(upTo(7), new Set()).items).toHaveLength(SHOP.length);
+    // enough to buy for the whole year: at least four new ones per unit with letters
+    for (const unit of [2, 3, 4]) expect(SHOP.filter((i) => i.unit === unit).length).toBeGreaterThanOrEqual(4);
+  });
+
+    it('wears one outfit per place', () => {
     const ribbon = '1F380';
     const hat = '1F3A9';
     const glasses = '1F576';

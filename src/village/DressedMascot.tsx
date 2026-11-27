@@ -8,7 +8,7 @@ import { square } from '../ui/rem.ts';
 import { shopItem } from './shop.ts';
 
 /** how big each kind of outfit is, against the mascot */
-const SCALE = { head: 0.42, face: 0.3, neck: 0.36 } as const;
+const SCALE = { head: 0.42, face: 0.3, neck: 0.36, hand: 0.34 } as const;
 
 export function Dressed({ wearing, mood, size }: { wearing: readonly string[]; mood: Mood; size: number }) {
   return (
