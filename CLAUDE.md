@@ -25,7 +25,7 @@ Node ≥ 22.18 (scripts in `scripts/` run as plain `.ts` via Node type stripping
 
 ## Rules
 
-- **No network calls in app code.** No `fetch`, XHR, WebSocket, external URLs, analytics or cookies. Fonts, images, audio and voices are all local. `src/repoRules.test.ts` enforces this.
+- **No network calls in app code.** No `fetch`, XHR, WebSocket, external URLs, analytics or cookies. Fonts, images, audio and voices are all local. `src/repoRules.test.ts` enforces this. The one link out is the lamp on the start screen back to https://miaidea.gr/ (`src/ui/MiaideaLink.tsx`, same corner in every miaidea game): a plain link the user taps, never a request; its URL is `__MIAIDEA_URL__`, defined in `vite.config.ts` so the test keeps watching `src/`.
 - **No new dependency without the user's approval.** The approved stack is in PRD §8 (Vite, React, TypeScript, Dexie, vite-plugin-pwa, dnd-kit, Vitest, Playwright), plus `fake-indexeddb` (dev only, approved for M2); add each only in the milestone that needs it.
 - **NFC everywhere.** Normalize every text to NFC on input; content files must already be NFC (`validate-content` checks).
 - **No Greek text hardcoded outside `src/content/`.** UI strings go in `src/content/ui.el.json` and are read with `t()` from `src/i18n.ts`. Test files are exempt. `src/repoRules.test.ts` enforces this.
@@ -42,7 +42,8 @@ Node ≥ 22.18 (scripts in `scripts/` run as plain `.ts` via Node type stripping
 - vite-plugin-pwa, `registerType: 'prompt'`: a new version waits and is applied only on the start screen or from the parent screen (`src/app/appUpdate.ts`), never mid-round.
 - Everything is precached, including bundled recordings in `src/audio/files/`; `base: './'` so the build works at a domain root or a subpath.
 - `navigator.storage.persist()` runs at startup when installed.
-- Hosted at https://tzoidis.github.io/glossa/ (repo `tzoidis/glossa`, public). Every push to `main` runs CI and, if it passes, deploys `dist/` to GitHub Pages (`.github/workflows/ci.yml`).
+- Hosted at https://glossa.miaidea.gr/ on Cloudflare Workers static assets (`wrangler.jsonc`, build command `npm run build`, headers incl. `noindex` in `public/_headers`); every push to `main` deploys. Moving from https://tzoidis.github.io/glossa/: until the child's progress has been carried over (parent screen, export there, import here), GitHub Pages keeps deploying too (`.github/workflows/ci.yml`); then the Pages job goes and the repo becomes private. The manifest `id` stays unset meanwhile: on the shared `tzoidis.github.io` origin a root id would clash with Mathimatika.
+- The tab icon (`public/favicon.svg`) is the miaidea.gr lamp; the installed app keeps its own icons.
 - Manual device checks (tablets and phones, iOS and Android): `docs/tablet-checklist.md`.
 - Child screens size everything in rem (inline sizes via `rem()`/`square()` from `src/ui/rem.ts`, never px): the `html` font-size drops below 16px on phones so each exercise fits without scrolling (375×667 portrait, 667×375 landscape); the parent screen sets `html.parent-mode` and stays at 16px. On top of that base, `src/ui/fit.ts` grows each child screen (up to 1.5×, 30px) until it fills the screen, never wrapping a row or sentence more than at the base and never growing within a round; the village and the parent screen keep the base.
 

@@ -1,0 +1,13 @@
+// Cloudflare Workers with static assets, no Worker code: serves dist/ at https://glossa.miaidea.gr/.
+// Build command in the Cloudflare dashboard: npm run build
+{
+  // must match the Worker's name in the dashboard, or the build fails
+  "name": "glossa",
+  "compatibility_date": "2026-11-30",
+  "assets": {
+    "directory": "./dist",
+    // an unknown path is a plain 404: with base './' an index.html served at a deep path
+    // would look for its scripts in the wrong folder
+    "not_found_handling": "none"
+  }
+}

@@ -9,6 +9,9 @@ const APP_NAME = ui['app.name'];
 export default defineConfig({
   // relative paths: the same build works at a domain root or a subpath (GitHub Pages)
   base: './',
+  // the link back to miaidea.gr on the start screen (src/ui/MiaideaLink.tsx); kept out of
+  // src/ so the no-network rule (src/repoRules.test.ts) keeps catching real requests
+  define: { __MIAIDEA_URL__: JSON.stringify('https://miaidea.gr/') },
   plugins: [
     react(),
     { name: 'app-name', transformIndexHtml: (html) => html.replaceAll('%APP_NAME%', APP_NAME) },
@@ -17,7 +20,7 @@ export default defineConfig({
       // screen or from the parent screen, never in the middle of a round (PRD §7)
       registerType: 'prompt',
       injectRegister: false,
-      includeAssets: ['icon.svg', 'apple-touch-icon.png'],
+      includeAssets: ['icon.svg', 'favicon.svg', 'apple-touch-icon.png'],
       manifest: {
         name: APP_NAME,
         short_name: APP_NAME,

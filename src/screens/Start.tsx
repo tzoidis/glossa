@@ -11,6 +11,7 @@ import { installUpdate, useUpdateReady } from '../app/appUpdate.ts';
 import { useNextLetterDue } from '../app/useNextLetterDue.ts';
 import { t } from '../i18n.ts';
 import { LockIcon } from '../ui/Icons.tsx';
+import { MiaideaLink } from '../ui/MiaideaLink.tsx';
 import { DressedMascot } from '../village/DressedMascot.tsx';
 
 /** onGo gets the welcome clip in progress, so the next screen can speak after it. */
@@ -32,6 +33,7 @@ export function Start({ onGo, onParent }: { onGo(welcome: Promise<unknown>): voi
 
   return (
     <main className="screen screen--center start">
+      <MiaideaLink />
       <DressedMascot mood="happy" size={220} />
       {isTextAllowed(mascotName, allow) && <p className="mascot-name">{mascotName}</p>}
       <button

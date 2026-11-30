@@ -34,6 +34,15 @@ export const LockIcon = () => (
   </svg>
 );
 
+/** the lamp of miaidea.gr, the same mark as its home page */
+export const LampIcon = () => (
+  <svg {...common} style={square(28)} strokeWidth={2} aria-hidden>
+    <path d="M9 18h6" />
+    <path d="M10 21h4" />
+    <path d="M12 3a6 6 0 0 0-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0 0 12 3z" />
+  </svg>
+);
+
 export const SpeakerIcon = () => (
   <svg {...common} aria-hidden>
     <path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor" />

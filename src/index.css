@@ -2674,3 +2674,30 @@ span.today-card__picture {
     height: 4.25rem;
   }
 }
+
+/* miaidea.gr: the way back to all the games, top left of the start screen in every game
+   (src/ui/MiaideaLink.tsx). The colours are miaidea's, not the app's. */
+.start {
+  position: relative;
+}
+
+.miaidea-link {
+  position: absolute;
+  top: max(var(--gutter), env(safe-area-inset-top));
+  left: max(var(--gutter), env(safe-area-inset-left));
+  width: 3rem;
+  height: 3rem;
+  min-width: 48px;
+  min-height: 48px;
+  border-radius: 50%;
+  background: #ffc83d;
+  color: #14213d;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.miaidea-link:focus-visible {
+  outline: 3px solid #14213d;
+  outline-offset: 3px;
+}
